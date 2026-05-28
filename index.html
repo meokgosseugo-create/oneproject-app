@@ -1,0 +1,1205 @@
+{\rtf1\ansi\ansicpg949\cocoartf2867
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 import React, \{ useState, useMemo \} from 'react';\
+import \{ \
+  Home, Building2, Users, Settings, Plus, Search, MapPin, Banknote, Maximize, \
+  Car, List, ArrowLeft, Save, Image as ImageIcon, CheckCircle2, FileText, \
+  Trash2, TrendingUp, UserCircle, Briefcase, Calendar as CalendarIcon, \
+  ChevronLeft, ChevronRight, Phone, User, ArrowUpCircle, Upload, XCircle, Lock\
+\} from 'lucide-react';\
+\
+const getYield = (sale, deposit, rent) => \{\
+  const s = Number(sale) || 0;\
+  const d = Number(deposit) || 0;\
+  const r = Number(rent) || 0;\
+  if (s === 0 || s <= d || r === 0) return '0.0';\
+  return (((r * 12) / (s - d)) * 100).toFixed(1);\
+\};\
+\
+const formatKoreanCurrency = (val) => \{\
+  const num = Number(val);\
+  if (!num || isNaN(num) || num === 0) return '0\uc0\u50896 ';\
+  const eok = Math.floor(num / 10000);\
+  const man = num % 10000;\
+  let result = '';\
+  if (eok > 0) result += `$\{eok\}\uc0\u50613  `;\
+  if (man > 0) result += `$\{man.toLocaleString()\}\uc0\u47564 `;\
+  return result.trim() + '\uc0\u50896 ';\
+\};\
+\
+const initialProperties = [\
+  \{\
+    id: 'P-001',\
+    name: '\uc0\u50656 \u54028 \u51060 \u50612  \u48716 \u46377 ',\
+    ownerName: '\uc0\u54861 \u44600 \u46041 ',\
+    ownerPhone: '010-1234-5678',\
+    type: '\uc0\u48716 \u46377 ',\
+    transactionType: '\uc0\u47588 \u47588 ',\
+    address: '\uc0\u44221 \u44592 \u46020  \u49457 \u45224 \u49884  \u48516 \u45817 \u44396  \u51221 \u51088 \u46041  124',\
+    landArea: 330,\
+    totalFloorArea: 1500,\
+    floorUnderground: 1,\
+    floorGround: 5,\
+    elevators: 2,\
+    price: \{ sale: 59000, deposit: 35000, rent: 800, maintenance: 5 \},\
+    floorDetails: [\
+      \{ id: 1, floor: '1\uc0\u52789 ', deposit: 10000, rent: 500, maintenance: 20, note: '\u49828 \u53440 \u48261 \u49828  \u51077 \u51216 ' \},\
+      \{ id: 2, floor: '2\uc0\u52789 ', deposit: 5000, rent: 300, maintenance: 10, note: '\u54588 \u48512 \u44284 ' \}\
+    ],\
+    direction: '\uc0\u45224 \u54693 ',\
+    description: '\uc0\u48376  \u47932 \u44148 \u51008  \u49457 \u45224 \u49884  \u48516 \u45817 \u44396  \u51221 \u51088 \u46041  124\u48264 \u51648 \u50640  \u50948 \u52824 \u54620  \u50669 \u49464 \u44428  \u47700 \u51064  \u49345 \u44428  \u48716 \u46377 \u51077 \u45768 \u45796 . \u50504 \u51221 \u51201 \u51064  \u51076 \u45824  \u49688 \u51061 \u51060  \u48156 \u49373  \u51473 \u51060 \u47728  \u44032 \u49884 \u49457 \u51060  \u46832 \u50612 \u45225 \u45768 \u45796 .',\
+    date: '2026-05-27',\
+    registrant: '\uc0\u49552 \u53468 \u54840 ',\
+    images: []\
+  \},\
+  \{\
+    id: 'P-002',\
+    name: '\uc0\u52285 \u48124 \u48716 \u46972  301\u54840 ',\
+    ownerName: '\uc0\u44608 \u52384 \u49688 ',\
+    ownerPhone: '010-9876-5432',\
+    type: '\uc0\u48716 \u46972 ',\
+    transactionType: '\uc0\u51204 \u49464 ',\
+    address: '\uc0\u44221 \u44592 \u46020  \u49457 \u45224 \u49884  \u48516 \u45817 \u44396  \u51221 \u51088 \u46041  124-1',\
+    landArea: 50,\
+    totalFloorArea: 85,\
+    floorUnderground: 0,\
+    floorGround: 4,\
+    elevators: 0,\
+    price: \{ sale: 0, deposit: 29000, rent: 0, maintenance: 5 \},\
+    floorDetails: [\
+      \{ id: 1, floor: '3\uc0\u52789 ', deposit: 29000, rent: 0, maintenance: 5, note: '\u51452 \u44144 \u50857 ' \}\
+    ],\
+    direction: '\uc0\u46041 \u54693 ',\
+    description: '\uc0\u44628 \u45140 \u54616 \u44172  \u44288 \u47532 \u46108  \u52285 \u48124 \u48716 \u46972 \u51077 \u45768 \u45796 . \u51593 \u49884  \u51077 \u51452  \u44032 \u45733 \u54616 \u47728  \u52292 \u44305 \u51060  \u51339 \u49845 \u45768 \u45796 .',\
+    date: '2026-05-26',\
+    registrant: '\uc0\u49552 \u53468 \u54840 ',\
+    images: []\
+  \}\
+];\
+\
+const initialEmployees = [\
+  \{ id: 'E-001', name: '\uc0\u49552 \u53468 \u54840 ', phone: '010-1234-5678', department: '\u51473 \u44060 \u48277 \u51064  \u45824 \u54364 ', date: '2026-05-27' \},\
+  \{ id: 'E-002', name: '\uc0\u44608 \u44284 \u51109 ', phone: '010-1111-2222', department: '\u50689 \u50629 1\u54016 ', date: '2026-05-27' \}\
+];\
+\
+const initialCustomers = [\
+  \{ id: 'C-001', name: '\uc0\u51060 \u53804 \u51088 ', phone: '010-9999-8888', budget: 50000, region: '\u49457 \u45224 \u49884  \u48516 \u45817 \u44396 ', reason: '\u49324 \u50725  \u51060 \u51204  \u47785 \u51201 ', date: '2026-05-27' \}\
+];\
+\
+export default function App() \{\
+  const [isAuthenticated, setIsAuthenticated] = useState(false);\
+  const [currentUser, setCurrentUser] = useState(null);\
+\
+  const [properties, setProperties] = useState(initialProperties);\
+  const [currentView, setCurrentView] = useState('list'); \
+  const [selectedProperty, setSelectedProperty] = useState(null);\
+  const [activeTab, setActiveTab] = useState('properties');\
+\
+  const [employees, setEmployees] = useState(initialEmployees);\
+  const [currentEmployeeView, setCurrentEmployeeView] = useState('list');\
+\
+  const [customers, setCustomers] = useState(initialCustomers);\
+  const [currentCustomerView, setCurrentCustomerView] = useState('list');\
+\
+  const [searchTerm, setSearchTerm] = useState('');\
+\
+  const handleLogin = (userData) => \{\
+    setCurrentUser(userData);\
+    setIsAuthenticated(true);\
+    \
+    const isExistingEmployee = employees.some(emp => emp.phone === userData.phone);\
+    if (!isExistingEmployee) \{\
+      const newEmployee = \{\
+        id: `E-00$\{employees.length + 1\}`,\
+        name: userData.name,\
+        phone: userData.phone,\
+        department: userData.department || '\uc0\u49888 \u44508  \u49324 \u50896 ',\
+        date: new Date().toISOString().split('T')[0]\
+      \};\
+      setEmployees([newEmployee, ...employees]);\
+    \}\
+  \};\
+\
+  const handleViewDetail = (property) => \{\
+    setSelectedProperty(property);\
+    setCurrentView('detail');\
+  \};\
+\
+  const handleAddNew = () => \{\
+    setSelectedProperty(null);\
+    setCurrentView('form');\
+  \};\
+\
+  const handleBackToList = () => \{\
+    setCurrentView('list');\
+    setSelectedProperty(null);\
+  \};\
+\
+  const handleSaveProperty = (savedProperty) => \{\
+    if (savedProperty.id) \{\
+      setProperties(prev => prev.map(p => p.id === savedProperty.id ? savedProperty : p));\
+      setSelectedProperty(savedProperty);\
+      setCurrentView('detail');\
+    \} else \{\
+      const newProperty = \{ \
+        ...savedProperty, \
+        id: `P-00$\{properties.length + 1\}`, \
+        date: new Date().toISOString().split('T')[0],\
+        registrant: currentUser ? currentUser.name : '\uc0\u49884 \u49828 \u53596 ' \
+      \};\
+      setProperties([newProperty, ...properties]);\
+      setCurrentView('list');\
+    \}\
+  \};\
+\
+  const changeTab = (tab) => \{\
+    setActiveTab(tab);\
+    setSearchTerm('');\
+  \};\
+\
+  const filteredProperties = properties.filter(p => \
+    p.name.toLowerCase().includes(searchTerm.toLowerCase()) || \
+    p.address.toLowerCase().includes(searchTerm.toLowerCase())\
+  );\
+\
+  const filteredEmployees = employees.filter(e =>\
+    e.name.toLowerCase().includes(searchTerm.toLowerCase()) ||\
+    e.department.toLowerCase().includes(searchTerm.toLowerCase())\
+  );\
+\
+  const filteredCustomers = customers.filter(c =>\
+    c.name.toLowerCase().includes(searchTerm.toLowerCase()) ||\
+    c.region.toLowerCase().includes(searchTerm.toLowerCase())\
+  );\
+\
+  if (!isAuthenticated) \{\
+    return <LoginView onLogin=\{handleLogin\} />;\
+  \}\
+\
+  return (\
+    <div className="flex h-screen bg-slate-50 font-sans text-slate-800">\
+      <aside className="w-64 bg-slate-900 text-white flex flex-col">\
+        <div className="p-6 border-b border-slate-800">\
+          <div className="flex items-center gap-3">\
+            <Building2 className="w-8 h-8 text-blue-400" />\
+            <h1 className="text-xl font-bold tracking-tight">\uc0\u50896 \u54532 \u47196 \u51229 \u53944 </h1>\
+          </div>\
+          <p className="text-xs text-slate-400 mt-2">\uc0\u48512 \u46041 \u49328  \u51333 \u54633  \u44288 \u47532  \u49884 \u49828 \u53596 </p>\
+        </div>\
+        \
+        <nav className="flex-1 p-4 space-y-2">\
+          <SidebarItem icon=\{<CalendarIcon />\} label="\uc0\u52888 \u47536 \u45908 " active=\{activeTab === 'calendar'\} onClick=\{() => changeTab('calendar')\} />\
+          <SidebarItem icon=\{<List />\} label="\uc0\u47932 \u44148  \u44288 \u47532 " active=\{activeTab === 'properties'\} onClick=\{() => \{ changeTab('properties'); setCurrentView('list'); \}\} />\
+          <SidebarItem icon=\{<UserCircle />\} label="\uc0\u49324 \u50896  \u44288 \u47532 " active=\{activeTab === 'employees'\} onClick=\{() => \{ changeTab('employees'); setCurrentEmployeeView('list'); \}\} />\
+          <SidebarItem icon=\{<Users />\} label="\uc0\u44256 \u44061  \u44288 \u47532 (\u47588 \u49688 \u51088 )" active=\{activeTab === 'customers'\} onClick=\{() => \{ changeTab('customers'); setCurrentCustomerView('list'); \}\} />\
+          <SidebarItem icon=\{<Settings />\} label="\uc0\u49884 \u49828 \u53596  \u49444 \u51221 " active=\{activeTab === 'settings'\} onClick=\{() => changeTab('settings')\} />\
+        </nav>\
+        \
+        <div className="p-4 border-t border-slate-800">\
+          <div className="flex items-center gap-3">\
+            <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center font-bold">\
+              \{currentUser ? currentUser.name.charAt(0) : 'U'\}\
+            </div>\
+            <div>\
+              <p className="text-sm font-medium">\{currentUser ? currentUser.name : '\uc0\u49324 \u50857 \u51088 '\} \u45784 </p>\
+              <p className="text-xs text-slate-400">\{currentUser ? currentUser.department : '\uc0\u48512 \u46041 \u49328  \u44288 \u47532 \u51088 '\}</p>\
+            </div>\
+          </div>\
+        </div>\
+      </aside>\
+\
+      <main className="flex-1 flex flex-col h-screen overflow-hidden">\
+        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8 shadow-sm z-10">\
+          <h2 className="text-xl font-semibold text-slate-800">\
+            \{activeTab === 'properties' ? '\uc0\u47932 \u44148  \u44288 \u47532 ' : \
+             activeTab === 'employees' ? '\uc0\u49324 \u50896  \u44288 \u47532 ' :\
+             activeTab === 'customers' ? '\uc0\u44256 \u44061  \u44288 \u47532 (\u47588 \u49688 \u51088 )' :\
+             activeTab === 'calendar' ? '\uc0\u44060 \u51064  \u52888 \u47536 \u45908 ' : '\u44288 \u47532  \u47700 \u45684 '\}\
+          </h2>\
+          <div className="flex items-center gap-4">\
+            <div className="relative">\
+              <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />\
+              <input \
+                type="text" \
+                value=\{searchTerm\}\
+                onChange=\{(e) => setSearchTerm(e.target.value)\}\
+                placeholder="\uc0\u51060 \u47492 , \u51648 \u50669  \u44160 \u49353 ..." \
+                className="pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50 w-64 transition-all focus:bg-white"\
+              />\
+            </div>\
+            \{activeTab === 'properties' && currentView === 'list' && (\
+              <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 whitespace-nowrap" onClick=\{handleAddNew\}>\
+                <Plus className="w-4 h-4" />\
+                \uc0\u49888 \u44508  \u47932 \u44148  \u46321 \u47197 \
+              </button>\
+            )\}\
+            \{activeTab === 'employees' && currentEmployeeView === 'list' && (\
+              <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2" onClick=\{() => setCurrentEmployeeView('form')\}>\
+                <Plus className="w-4 h-4" />\
+                \uc0\u49324 \u50896  \u46321 \u47197 \u54616 \u44592 \
+              </button>\
+            )\}\
+            \{activeTab === 'customers' && currentCustomerView === 'list' && (\
+              <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2" onClick=\{() => setCurrentCustomerView('form')\}>\
+                <Plus className="w-4 h-4" />\
+                \uc0\u49888 \u44508  \u49552 \u45784  \u46321 \u47197 \
+              </button>\
+            )\}\
+          </div>\
+        </header>\
+\
+        <div className="flex-1 overflow-auto p-8 relative">\
+          \{activeTab === 'properties' && (\
+            <>\
+              \{currentView === 'list' && <PropertyListView properties=\{filteredProperties\} onViewDetail=\{handleViewDetail\} />\}\
+              \{currentView === 'detail' && <PropertyDetailView property=\{selectedProperty\} onBack=\{handleBackToList\} onEdit=\{() => setCurrentView('form')\} />\}\
+              \{currentView === 'form' && <PropertyFormView initialData=\{selectedProperty\} onBack=\{selectedProperty ? () => setCurrentView('detail') : handleBackToList\} onSave=\{handleSaveProperty\} />\}\
+            </>\
+          )\}\
+          \{activeTab === 'employees' && (\
+            <>\
+              \{currentEmployeeView === 'list' && <EmployeeListView employees=\{filteredEmployees\} />\}\
+              \{currentEmployeeView === 'form' && (\
+                <EmployeeFormView \
+                  onBack=\{() => setCurrentEmployeeView('list')\} \
+                  onSave=\{(newEmp) => \{\
+                    setEmployees([\{ ...newEmp, id: `E-00$\{employees.length + 1\}`, date: new Date().toISOString().split('T')[0] \}, ...employees]);\
+                    setCurrentEmployeeView('list');\
+                  \}\} \
+                />\
+              )\}\
+            </>\
+          )\}\
+          \{activeTab === 'customers' && (\
+            <>\
+              \{currentCustomerView === 'list' && <CustomerListView customers=\{filteredCustomers\} />\}\
+              \{currentCustomerView === 'form' && (\
+                <CustomerFormView \
+                  onBack=\{() => setCurrentCustomerView('list')\} \
+                  onSave=\{(newCust) => \{\
+                    setCustomers([\{ ...newCust, id: `C-00$\{customers.length + 1\}`, date: new Date().toISOString().split('T')[0] \}, ...customers]);\
+                    setCurrentCustomerView('list');\
+                  \}\} \
+                />\
+              )\}\
+            </>\
+          )\}\
+          \{activeTab === 'calendar' && <CalendarView />\}\
+          \{activeTab !== 'properties' && activeTab !== 'employees' && activeTab !== 'customers' && activeTab !== 'calendar' && (\
+            <div className="flex flex-col items-center justify-center h-full text-slate-400">\
+              <Building2 className="w-16 h-16 mb-4 text-slate-300" />\
+              <p>\uc0\u54644 \u45817  \u44592 \u45733 \u51008  \u51456 \u48708  \u51473 \u51077 \u45768 \u45796 .</p>\
+            </div>\
+          )\}\
+        </div>\
+      </main>\
+    </div>\
+  );\
+\}\
+\
+function SidebarItem(\{ icon, label, active, onClick \}) \{\
+  return (\
+    <button \
+      onClick=\{onClick\}\
+      className=\{`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors $\{\
+        active ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'\
+      \}`\}\
+    >\
+      \{React.cloneElement(icon, \{ className: 'w-5 h-5' \})\}\
+      \{label\}\
+    </button>\
+  );\
+\}\
+\
+function FormGroup(\{ label, children \}) \{\
+  return (\
+    <div className="flex flex-col gap-1.5">\
+      <label className="text-sm font-semibold text-slate-700">\{label\}</label>\
+      \{children\}\
+    </div>\
+  );\
+\}\
+\
+function SpecRow(\{ icon, label, value \}) \{\
+  return (\
+    <div className="flex items-center justify-between p-4 border-b border-slate-50 last:border-0 hover:bg-slate-50 transition-colors">\
+      <div className="flex items-center gap-3 text-slate-500 text-sm">\
+        \{React.cloneElement(icon, \{ className: 'w-4 h-4 text-slate-400' \})\}\
+        \{label\}\
+      </div>\
+      <div className="font-semibold text-slate-800 text-sm">\{value\}</div>\
+    </div>\
+  );\
+\}\
+\
+function LoginView(\{ onLogin \}) \{\
+  const [loginData, setLoginData] = useState(\{ name: '', phone: '', department: '\uc0\u50689 \u50629 \u54016 ' \});\
+\
+  const handleSubmit = (e) => \{\
+    e.preventDefault();\
+    if (loginData.name && loginData.phone) \{\
+      onLogin(loginData);\
+    \}\
+  \};\
+\
+  return (\
+    <div className="flex h-screen w-full items-center justify-center bg-slate-100">\
+      <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-xl border border-slate-200">\
+        <div className="flex flex-col items-center justify-center mb-8">\
+          <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-4">\
+            <Building2 className="w-8 h-8 text-blue-600" />\
+          </div>\
+          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">\uc0\u50896 \u54532 \u47196 \u51229 \u53944  CRM</h1>\
+          <p className="text-sm text-slate-500 mt-2">\uc0\u49324 \u50896  \u51221 \u48372 \u47484  \u51077 \u47141 \u54616 \u44256  \u51217 \u49549 \u54616 \u49464 \u50836 </p>\
+        </div>\
+\
+        <form onSubmit=\{handleSubmit\} className="space-y-5">\
+          <div className="space-y-1">\
+            <label className="text-sm font-bold text-slate-700">\uc0\u51060 \u47492 </label>\
+            <div className="relative">\
+              <User className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />\
+              <input \
+                required \
+                type="text" \
+                value=\{loginData.name\} \
+                onChange=\{(e) => setLoginData(\{...loginData, name: e.target.value\})\} \
+                placeholder="\uc0\u54861 \u44600 \u46041 " \
+                className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-xl outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"\
+              />\
+            </div>\
+          </div>\
+          <div className="space-y-1">\
+            <label className="text-sm font-bold text-slate-700">\uc0\u50672 \u46973 \u52376 </label>\
+            <div className="relative">\
+              <Phone className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />\
+              <input \
+                required \
+                type="tel" \
+                value=\{loginData.phone\} \
+                onChange=\{(e) => setLoginData(\{...loginData, phone: e.target.value\})\} \
+                placeholder="010-0000-0000" \
+                className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-xl outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"\
+              />\
+            </div>\
+          </div>\
+          <div className="space-y-1">\
+            <label className="text-sm font-bold text-slate-700">\uc0\u49548 \u49549  \u48512 \u49436  (\u49440 \u53469 )</label>\
+            <div className="relative">\
+              <Briefcase className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />\
+              <input \
+                type="text" \
+                value=\{loginData.department\} \
+                onChange=\{(e) => setLoginData(\{...loginData, department: e.target.value\})\} \
+                placeholder="\uc0\u50689 \u50629 \u54016 " \
+                className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-xl outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"\
+              />\
+            </div>\
+          </div>\
+\
+          <button \
+            type="submit" \
+            className="w-full py-3.5 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors shadow-md shadow-blue-200 mt-4 flex items-center justify-center gap-2"\
+          >\
+            <Lock className="w-5 h-5" /> \uc0\u51217 \u49549 \u54616 \u44592 \
+          </button>\
+        </form>\
+      </div>\
+    </div>\
+  );\
+\}\
+\
+function PropertyListView(\{ properties, onViewDetail \}) \{\
+  return (\
+    <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">\
+      <div className="p-5 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">\
+        <h3 className="font-semibold text-slate-800 flex items-center gap-2">\
+          <List className="w-5 h-5 text-blue-600" />\
+          \uc0\u46321 \u47197 \u46108  \u47932 \u44148  \u47785 \u47197  <span className="text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full text-xs">\{properties.length\}</span>\
+        </h3>\
+      </div>\
+      <div className="overflow-x-auto">\
+        <table className="w-full text-left border-collapse whitespace-nowrap">\
+          <thead>\
+            <tr className="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">\
+              <th className="p-3 font-medium">\uc0\u44144 \u47000 /\u51333 \u47448 </th>\
+              <th className="p-3 font-medium">\uc0\u47932 \u44148 \u47749  / \u49548 \u51116 \u51648 </th>\
+              <th className="p-3 font-medium text-center">\uc0\u45824 \u51648 (\u54217 )</th>\
+              <th className="p-3 font-medium text-center">\uc0\u50672 \u47732 (\u54217 )</th>\
+              <th className="p-3 font-medium text-right">\uc0\u47588 \u47588 \u44032 </th>\
+              <th className="p-3 font-medium text-right">\uc0\u48372 \u51613 \u44552 </th>\
+              <th className="p-3 font-medium text-right">\uc0\u50900 \u49464 </th>\
+              <th className="p-3 font-medium text-center text-emerald-600">\uc0\u49688 \u51061 \u47456 </th>\
+              <th className="p-3 font-medium text-center">\uc0\u46321 \u47197 \u51068 </th>\
+            </tr>\
+          </thead>\
+          <tbody className="divide-y divide-slate-100 text-xs">\
+            \{properties.map((prop) => (\
+              <tr key=\{prop.id\} className="hover:bg-blue-50/50 transition-colors group">\
+                <td className="p-3">\
+                  <div className="flex gap-1.5">\
+                    <span className=\{`px-1.5 py-0.5 rounded text-[10px] font-semibold $\{\
+                      prop.transactionType === '\uc0\u47588 \u47588 ' ? 'bg-red-100 text-red-700' :\
+                      prop.transactionType === '\uc0\u51204 \u49464 ' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'\
+                    \}`\}>\
+                      \{prop.transactionType\}\
+                    </span>\
+                    <span className="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 text-slate-600 border border-slate-200">\
+                      \{prop.type\}\
+                    </span>\
+                  </div>\
+                </td>\
+                <td className="p-3">\
+                  <div className="flex flex-col gap-1">\
+                    <span \
+                      onClick=\{() => onViewDetail(prop)\} \
+                      className="font-bold text-blue-600 cursor-pointer hover:underline hover:text-blue-800 transition-colors truncate max-w-[200px] text-sm"\
+                      title=\{prop.name\}\
+                    >\
+                      \{prop.name\}\
+                    </span>\
+                    <span className="text-[11px] text-slate-400 truncate max-w-[200px] flex items-center gap-0.5" title=\{prop.address\}>\
+                      <MapPin className="w-3 h-3 opacity-70" /> \{prop.address\}\
+                    </span>\
+                  </div>\
+                </td>\
+                <td className="p-3 text-center text-slate-600">\{Math.round((prop.landArea || 0) * 0.3025)\}</td>\
+                <td className="p-3 text-center text-slate-600">\{Math.round((prop.totalFloorArea || 0) * 0.3025)\}</td>\
+                <td className="p-3 text-right font-bold text-red-600">\{formatKoreanCurrency(prop.price?.sale || 0)\}</td>\
+                <td className="p-3 text-right text-slate-700">\{formatKoreanCurrency(prop.price?.deposit || 0)\}</td>\
+                <td className="p-3 text-right text-slate-700">\{formatKoreanCurrency(prop.price?.rent || 0)\}</td>\
+                <td className="p-3 text-center font-bold text-emerald-600">\
+                  \{prop.transactionType === '\uc0\u47588 \u47588 ' ? `$\{getYield(prop.price?.sale, prop.price?.deposit, prop.price?.rent)\}%` : '-'\}\
+                </td>\
+                <td className="p-3 text-center text-slate-500">\{prop.date\}</td>\
+              </tr>\
+            ))\}\
+          </tbody>\
+        </table>\
+      </div>\
+    </div>\
+  );\
+\}\
+\
+function PropertyDetailView(\{ property, onBack, onEdit \}) \{\
+  const floorTotals = useMemo(() => \{\
+    if (!property || !property.floorDetails) return \{ deposit: 0, rent: 0, maintenance: 0 \};\
+    return property.floorDetails.reduce((acc, curr) => (\{\
+      deposit: acc.deposit + (Number(curr.deposit) || 0),\
+      rent: acc.rent + (Number(curr.rent) || 0),\
+      maintenance: acc.maintenance + (Number(curr.maintenance) || 0),\
+    \}), \{ deposit: 0, rent: 0, maintenance: 0 \});\
+  \}, [property]);\
+\
+  if (!property) return null;\
+\
+  return (\
+    <div className="max-w-5xl mx-auto space-y-6 pb-10">\
+      <div className="flex justify-between items-center">\
+        <button onClick=\{onBack\} className="flex items-center gap-2 text-slate-500 hover:text-slate-800 transition-colors px-3 py-2 -ml-3 rounded-lg hover:bg-slate-100">\
+          <ArrowLeft className="w-4 h-4" />\
+          \uc0\u47785 \u47197 \u51004 \u47196  \u46028 \u50500 \u44032 \u44592 \
+        </button>\
+        <div className="flex gap-2">\
+          <button onClick=\{onEdit\} className="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-bold text-blue-600 hover:bg-blue-50 transition-colors">\uc0\u49688 \u51221 \u54616 \u44592 </button>\
+          <button className="px-4 py-2 bg-slate-800 text-white rounded-lg text-sm font-medium hover:bg-slate-900">\uc0\u47932 \u44148 \u52852 \u46300  \u51064 \u49604 </button>\
+        </div>\
+      </div>\
+\
+      <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex justify-between items-start">\
+        <div>\
+          <div className="flex gap-2 mb-3">\
+            <span className=\{`px-2.5 py-1 rounded text-sm font-bold shadow-sm $\{\
+              property.transactionType === '\uc0\u47588 \u47588 ' ? 'bg-red-500 text-white' :\
+              property.transactionType === '\uc0\u51204 \u49464 ' ? 'bg-blue-500 text-white' : 'bg-emerald-500 text-white'\
+            \}`\}>\
+              \{property.transactionType\}\
+            </span>\
+            <span className="px-2.5 py-1 rounded text-sm font-medium bg-slate-100 text-slate-600 border border-slate-200">\
+              \{property.type\}\
+            </span>\
+            <span className="px-2.5 py-1 rounded text-sm font-medium bg-slate-800 text-white shadow-sm">\
+              No. \{property.id\}\
+            </span>\
+          </div>\
+          <div className="flex items-center gap-3 mb-2">\
+            <h1 className="text-3xl font-bold text-slate-900">\{property.name\}</h1>\
+            <a \
+              href=\{`https://map.naver.com/v5/search/$\{encodeURIComponent(property.address)\}`\} \
+              target="_blank" \
+              rel="noopener noreferrer"\
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#03c75a] text-white rounded-lg text-sm font-bold shadow-sm hover:bg-[#02b350] transition-colors"\
+            >\
+              <MapPin className="w-4 h-4" /> \uc0\u45348 \u51060 \u48260  \u51648 \u46020  \u50672 \u46041 \
+            </a>\
+          </div>\
+          <p className="text-slate-500 flex items-center gap-2 text-lg">\
+            \{property.address\}\
+          </p>\
+        </div>\
+        <div className="text-right">\
+          <p className="text-sm text-slate-500 mb-1">\
+            \{property.transactionType === '\uc0\u47588 \u47588 ' ? '\u47588 \u47588 \u44032 ' : property.transactionType === '\u51204 \u49464 ' ? '\u51204 \u49464 \u48372 \u51613 \u44552 ' : '\u48372 \u51613 \u44552  / \u50900 \u49464 '\}\
+          </p>\
+          <div className="text-4xl font-extrabold text-blue-600 flex items-baseline justify-end gap-1">\
+            \{property.transactionType === '\uc0\u47588 \u47588 ' ? (\
+              <span>\{formatKoreanCurrency(property.price?.sale || 0)\}</span>\
+            ) : property.transactionType === '\uc0\u51204 \u49464 ' ? (\
+              <span>\{formatKoreanCurrency(property.price?.deposit || 0)\}</span>\
+            ) : (\
+              <>\
+                <span>\{formatKoreanCurrency(property.price?.deposit || 0)\}</span>\
+                <span className="text-2xl font-bold text-slate-800 mx-1">/</span>\
+                <span>\{formatKoreanCurrency(property.price?.rent || 0)\}</span>\
+              </>\
+            )\}\
+          </div>\
+          \{property.transactionType === '\uc0\u47588 \u47588 ' && (\
+            <div className="mt-3 flex flex-col items-end gap-1">\
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-200 text-sm font-bold shadow-sm">\
+                <TrendingUp className="w-4 h-4" /> \
+                \uc0\u50696 \u49345  \u49688 \u51061 \u47456 : <span className="text-base">\{getYield(property.price?.sale, property.price?.deposit, property.price?.rent)\}%</span>\
+              </div>\
+              <span className="text-xs text-slate-500 font-medium">\
+                (\uc0\u49892 \u51228  \u50672  \u49688 \u51061 \u44552 : \{formatKoreanCurrency((property.price?.rent || 0) * 12)\})\
+              </span>\
+            </div>\
+          )\}\
+        </div>\
+      </div>\
+\
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">\
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">\
+          <div className="p-4 bg-slate-50 border-b border-slate-200">\
+            <h3 className="font-bold text-slate-800 flex items-center gap-2">\
+              <Building2 className="w-5 h-5 text-blue-500" /> \uc0\u44592 \u48376  \u51221 \u48372 \
+            </h3>\
+          </div>\
+          <div className="p-0">\
+            <SpecRow icon=\{<User />\} label="\uc0\u49548 \u50976 \u51088 " value=\{property.ownerName || '-'\} />\
+            <SpecRow icon=\{<Phone />\} label="\uc0\u50672 \u46973 \u52376 " value=\{property.ownerPhone || '-'\} />\
+            <SpecRow icon=\{<MapPin />\} label="\uc0\u49548 \u51116 \u51648 " value=\{property.address || '-'\} />\
+            <SpecRow icon=\{<Maximize />\} label="\uc0\u45824 \u51648 \u47732 \u51201 " value=\{\
+              <span>\
+                \{Math.round((property.landArea || 0) * 0.3025)\}\uc0\u54217  \
+                <span className="text-slate-400 font-normal ml-1">(\{property.landArea || 0\}\uc0\u13217 )</span>\
+              </span>\
+            \} />\
+            <SpecRow icon=\{<Maximize />\} label="\uc0\u50672 \u47732 \u51201 " value=\{\
+              <span>\
+                \{Math.round((property.totalFloorArea || 0) * 0.3025)\}\uc0\u54217  \
+                <span className="text-slate-400 font-normal ml-1">(\{property.totalFloorArea || 0\}\uc0\u13217 )</span>\
+              </span>\
+            \} />\
+            <SpecRow icon=\{<Building2 />\} label="\uc0\u44148 \u47932  \u52789 \u49688 " value=\{`\u51648 \u54616  $\{property.floorUnderground || 0\}\u52789  / \u51648 \u49345  $\{property.floorGround || 0\}\u52789 `\} />\
+            <SpecRow icon=\{<ArrowUpCircle />\} label="\uc0\u50648 \u47532 \u48288 \u51060 \u53552 " value=\{`$\{property.elevators || 0\}\u45824 `\} />\
+            <SpecRow icon=\{<CheckCircle2 />\} label="\uc0\u47932 \u44148 \u51333 \u47448  / \u44144 \u47000 \u48169 \u49885 " value=\{`$\{property.type\} / $\{property.transactionType\}`\} />\
+            <SpecRow icon=\{<UserCircle />\} label="\uc0\u46321 \u47197 \u51088 " value=\{property.registrant || '-'\} />\
+          </div>\
+        </div>\
+\
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">\
+          <div className="p-4 bg-slate-50 border-b border-slate-200">\
+            <h3 className="font-bold text-slate-800 flex items-center gap-2">\
+              <Banknote className="w-5 h-5 text-blue-500" /> \uc0\u44552 \u50529  \u51221 \u48372 \
+            </h3>\
+          </div>\
+          <div className="p-0">\
+            <SpecRow icon=\{<Banknote />\} label="\uc0\u47588 \u47588 \u44032 " value=\{formatKoreanCurrency(property.price?.sale || 0)\} />\
+            <SpecRow icon=\{<Banknote />\} label="\uc0\u48372 \u51613 \u44552  (\u52509 \u50529 )" value=\{formatKoreanCurrency(property.price?.deposit || 0)\} />\
+            <SpecRow icon=\{<Banknote />\} label="\uc0\u50900 \u49464  (\u52509 \u50529 )" value=\{formatKoreanCurrency(property.price?.rent || 0)\} />\
+            <SpecRow icon=\{<Banknote />\} label="\uc0\u44288 \u47532 \u48708 " value=\{formatKoreanCurrency(property.price?.maintenance || 0)\} />\
+            \{property.transactionType === '\uc0\u47588 \u47588 ' && (\
+              <SpecRow icon=\{<TrendingUp />\} label="\uc0\u49892 \u51228  \u50672  \u49688 \u51061 \u44552 " value=\{`$\{formatKoreanCurrency((property.price?.rent || 0) * 12)\} (\u49688 \u51061 \u47456  $\{getYield(property.price?.sale, property.price?.deposit, property.price?.rent)\}%)`\} />\
+            )\}\
+          </div>\
+        </div>\
+      </div>\
+\
+      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">\
+        <div className="p-4 bg-slate-50 border-b border-slate-200">\
+          <h3 className="font-bold text-slate-800 flex items-center gap-2">\
+            <Maximize className="w-5 h-5 text-blue-500" /> \uc0\u52789 \u48324  \u54788 \u54889  \u45236 \u50669 \
+          </h3>\
+        </div>\
+        <div className="p-0 overflow-x-auto">\
+          <table className="w-full text-left border-collapse">\
+            <thead>\
+              <tr className="bg-white text-slate-500 text-sm border-b border-slate-200">\
+                <th className="p-4 font-medium">\uc0\u52789 \u49688 </th>\
+                <th className="p-4 font-medium text-right">\uc0\u48372 \u51613 \u44552 </th>\
+                <th className="p-4 font-medium text-right">\uc0\u50900 \u49464 </th>\
+                <th className="p-4 font-medium text-right">\uc0\u44288 \u47532 \u48708 </th>\
+                <th className="p-4 font-medium">\uc0\u48708 \u44256 /\u49345 \u54840 \u47749 </th>\
+              </tr>\
+            </thead>\
+            <tbody>\
+              \{property.floorDetails && property.floorDetails.length > 0 ? (\
+                property.floorDetails.map(floor => (\
+                  <tr key=\{floor.id\} className="border-b border-slate-100 last:border-0 hover:bg-slate-50 text-sm transition-colors">\
+                    <td className="p-4 text-slate-800 font-bold">\{floor.floor\}</td>\
+                    <td className="p-4 text-slate-800 font-semibold text-right">\{formatKoreanCurrency(floor.deposit || 0)\}</td>\
+                    <td className="p-4 text-slate-800 font-semibold text-right">\{formatKoreanCurrency(floor.rent || 0)\}</td>\
+                    <td className="p-4 text-slate-800 font-semibold text-right">\{formatKoreanCurrency(floor.maintenance || 0)\}</td>\
+                    <td className="p-4 text-slate-600">\{floor.note\}</td>\
+                  </tr>\
+                ))\
+              ) : (\
+                <tr>\
+                  <td colSpan="5" className="p-8 text-center text-slate-400 text-sm">\
+                    \uc0\u46321 \u47197 \u46108  \u52789 \u48324  \u45236 \u50669 \u51060  \u50630 \u49845 \u45768 \u45796 .\
+                  </td>\
+                </tr>\
+              )\}\
+            </tbody>\
+          </table>\
+\
+          \{property.floorDetails && property.floorDetails.length > 0 && (\
+            <div className="p-4 bg-white border-t border-slate-100">\
+              <div className="p-4 bg-blue-50 border border-blue-100 rounded-xl flex flex-wrap justify-between items-center gap-4">\
+                <h4 className="text-sm font-bold text-blue-800">\uc0\u51204 \u52404  \u54633 \u44228  (\u52509 \u50529 )</h4>\
+                <div className="flex flex-wrap gap-6 text-right">\
+                  <div>\
+                    <span className="text-xs text-blue-500 font-bold mr-2">\uc0\u52509  \u48372 \u51613 \u44552 </span>\
+                    <span className="text-lg font-extrabold text-slate-900">\{formatKoreanCurrency(floorTotals.deposit)\}</span>\
+                  </div>\
+                  <div>\
+                    <span className="text-xs text-blue-500 font-bold mr-2">\uc0\u52509  \u50900 \u49464 </span>\
+                    <span className="text-lg font-extrabold text-slate-900">\{formatKoreanCurrency(floorTotals.rent)\}</span>\
+                  </div>\
+                  <div>\
+                    <span className="text-xs text-blue-500 font-bold mr-2">\uc0\u52509  \u44288 \u47532 \u48708 </span>\
+                    <span className="text-lg font-extrabold text-slate-900">\{formatKoreanCurrency(floorTotals.maintenance)\}</span>\
+                  </div>\
+                </div>\
+              </div>\
+            </div>\
+          )\}\
+        </div>\
+      </div>\
+\
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">\
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">\
+          <h3 className="text-lg font-bold text-slate-800 mb-4 pb-3 border-b border-slate-100 flex items-center gap-2">\
+            <ImageIcon className="w-5 h-5 text-blue-500" /> \uc0\u46321 \u47197 \u46108  \u49324 \u51652 \
+          </h3>\
+          \{property.images && property.images.length > 0 ? (\
+            <>\
+              <div className="aspect-video bg-slate-100 rounded-xl flex items-center justify-center overflow-hidden mb-3">\
+                <img src=\{property.images[0]\} alt="\uc0\u45824 \u54364  \u49324 \u51652 " className="w-full h-full object-cover" />\
+              </div>\
+              <div className="grid grid-cols-4 gap-2">\
+                \{property.images.slice(1, 5).map((imgUrl, i) => (\
+                  <div key=\{i\} className="aspect-square bg-slate-100 rounded-lg overflow-hidden border border-slate-200">\
+                    <img src=\{imgUrl\} alt=\{`\uc0\u52628 \u44032  \u49324 \u51652  $\{i+1\}`\} className="w-full h-full object-cover" />\
+                  </div>\
+                ))\}\
+              </div>\
+            </>\
+          ) : (\
+            <div className="aspect-video bg-slate-50 border-2 border-dashed border-slate-200 rounded-xl flex flex-col items-center justify-center text-slate-400">\
+              <ImageIcon className="w-12 h-12 mb-2 opacity-50" />\
+              <p className="text-sm">\uc0\u46321 \u47197 \u46108  \u49324 \u51652 \u51060  \u50630 \u49845 \u45768 \u45796 </p>\
+            </div>\
+          )\}\
+        </div>\
+\
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col">\
+          <h3 className="text-lg font-bold text-slate-800 mb-4 pb-3 border-b border-slate-100 flex items-center gap-2">\
+            <FileText className="w-5 h-5 text-blue-500" /> \uc0\u47932 \u44148  \u49345 \u49464  \u49444 \u47749 \
+          </h3>\
+          <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 flex-1">\
+            <p className="text-slate-700 leading-relaxed whitespace-pre-line text-sm">\
+              \{property.description || '\uc0\u46321 \u47197 \u46108  \u49444 \u47749 \u51060  \u50630 \u49845 \u45768 \u45796 .'\}\
+            </p>\
+          </div>\
+        </div>\
+      </div>\
+    </div>\
+  );\
+\}\
+\
+function FloorMoneyInput(\{ label, value, onChange \}) \{\
+  return (\
+    <div className="flex-1 min-w-[100px]">\
+      <div className="flex items-center border border-slate-300 rounded-lg bg-white focus-within:border-blue-500 focus-within:ring-1 overflow-hidden shadow-sm">\
+        <span className="bg-slate-100 text-xs font-bold text-slate-600 px-2 py-2 border-r border-slate-200 whitespace-nowrap">\{label\}</span>\
+        <input \
+          type="number" \
+          value=\{value || ''\} \
+          onChange=\{onChange\} \
+          className="w-full py-2 px-2 text-right text-sm font-bold outline-none bg-transparent [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" \
+          placeholder="0"\
+        />\
+        <span className="text-xs font-bold text-slate-500 pr-2 pl-1 whitespace-nowrap">\uc0\u47564 \u50896 </span>\
+      </div>\
+      <span className="text-[11px] text-blue-600 font-bold text-right block pr-1 min-h-[16px] mt-0.5">\
+        \{formatKoreanCurrency(value)\}\
+      </span>\
+    </div>\
+  );\
+\}\
+\
+function PropertyFormView(\{ initialData, onBack, onSave \}) \{\
+  const [formData, setFormData] = useState(() => \{\
+    if (initialData) \{\
+      return \{\
+        id: initialData.id,\
+        name: initialData.name || '',\
+        ownerName: initialData.ownerName || '',\
+        ownerPhone: initialData.ownerPhone || '',\
+        type: initialData.type || '\uc0\u48716 \u46377 ',\
+        transactionType: initialData.transactionType || '\uc0\u47588 \u47588 ',\
+        address: initialData.address || '',\
+        landArea: initialData.landArea || '',\
+        totalFloorArea: initialData.totalFloorArea || '',\
+        floorUnderground: initialData.floorUnderground || '',\
+        floorGround: initialData.floorGround || '',\
+        elevators: initialData.elevators || '',\
+        sale: initialData.price?.sale || '',\
+        deposit: initialData.price?.deposit || '',\
+        rent: initialData.price?.rent || '',\
+        maintenance: initialData.price?.maintenance || '',\
+        floorDetails: initialData.floorDetails || [\{ id: Date.now(), floor: '1\uc0\u52789 ', deposit: '', rent: '', maintenance: '', note: '' \}],\
+        direction: initialData.direction || '\uc0\u45224 \u54693 ',\
+        description: initialData.description || '',\
+        images: initialData.images || []\
+      \};\
+    \}\
+    return \{\
+      name: '', ownerName: '', ownerPhone: '',\
+      type: '\uc0\u48716 \u46377 ', transactionType: '\u47588 \u47588 ', address: '',\
+      landArea: '', totalFloorArea: '', floorUnderground: '', floorGround: '', elevators: '',\
+      sale: '', deposit: '', rent: '', maintenance: '',\
+      floorDetails: [\{ id: Date.now(), floor: '1\uc0\u52789 ', deposit: '', rent: '', maintenance: '', note: '' \}],\
+      direction: '\uc0\u45224 \u54693 ', description: '',\
+      images: []\
+    \};\
+  \});\
+\
+  const handleChange = (e) => \{\
+    const \{ name, value \} = e.target;\
+    setFormData(prev => (\{ ...prev, [name]: value \}));\
+  \};\
+\
+  const handleImageUpload = (e) => \{\
+    const files = Array.from(e.target.files);\
+    const newImages = files.map(file => URL.createObjectURL(file));\
+    setFormData(prev => (\{ ...prev, images: [...(prev.images || []), ...newImages] \}));\
+  \};\
+\
+  const removeImage = (index) => \{\
+    setFormData(prev => \{\
+      const newImages = [...(prev.images || [])];\
+      newImages.splice(index, 1);\
+      return \{ ...prev, images: newImages \};\
+    \});\
+  \};\
+\
+  const totals = useMemo(() => formData.floorDetails.reduce((acc, curr) => (\{\
+    deposit: acc.deposit + (Number(curr.deposit) || 0),\
+    rent: acc.rent + (Number(curr.rent) || 0),\
+    maintenance: acc.maintenance + (Number(curr.maintenance) || 0),\
+  \}), \{ deposit: 0, rent: 0, maintenance: 0 \}), [formData.floorDetails]);\
+\
+  const handleSubmit = (e) => \{\
+    e.preventDefault();\
+    const newProperty = \{\
+      id: formData.id,\
+      date: formData.date,\
+      registrant: formData.registrant,\
+      name: formData.name,\
+      ownerName: formData.ownerName,\
+      ownerPhone: formData.ownerPhone,\
+      type: formData.type,\
+      transactionType: formData.transactionType,\
+      address: formData.address,\
+      landArea: Number(formData.landArea || 0),\
+      totalFloorArea: Number(formData.totalFloorArea || 0),\
+      floorUnderground: Number(formData.floorUnderground || 0),\
+      floorGround: Number(formData.floorGround || 0),\
+      elevators: Number(formData.elevators || 0),\
+      price: \{ \
+        sale: Number(formData.sale || 0), \
+        deposit: totals.deposit, \
+        rent: totals.rent, \
+        maintenance: totals.maintenance \
+      \},\
+      floorDetails: formData.floorDetails,\
+      direction: formData.direction,\
+      description: formData.description,\
+      images: formData.images || [],\
+    \};\
+    onSave(newProperty);\
+  \};\
+\
+  return (\
+    <div className="max-w-4xl mx-auto pb-10">\
+      <div className="flex justify-between items-center mb-6">\
+        <h2 className="text-2xl font-bold text-slate-800">\{initialData ? '\uc0\u46321 \u47197 \u46108  \u47932 \u44148  \u49688 \u51221 ' : '\u49888 \u44508  \u47932 \u44148  \u46321 \u47197 '\}</h2>\
+        <button type="button" onClick=\{onBack\} className="text-slate-500 hover:text-slate-800 text-sm font-medium">\uc0\u52712 \u49548  \u48143  \u46028 \u50500 \u44032 \u44592 </button>\
+      </div>\
+\
+      <form onSubmit=\{handleSubmit\} className="space-y-6">\
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">\
+          <h3 className="text-lg font-bold text-slate-800 mb-5 pb-3 border-b border-slate-100 flex items-center gap-2">\
+            <Building2 className="w-5 h-5 text-blue-500" /> \uc0\u44592 \u48376  \u51221 \u48372 \
+          </h3>\
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">\
+            <FormGroup label="\uc0\u47932 \u44148 \u47749  (\u54596 \u49688 )">\
+              <input required type="text" name="name" value=\{formData.name || ''\} onChange=\{handleChange\} className="form-input w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="\uc0\u50696 : \u50656 \u54028 \u51060 \u50612  \u48716 \u46377 " />\
+            </FormGroup>\
+            \
+            <div className="grid grid-cols-2 gap-4">\
+              <FormGroup label="\uc0\u49548 \u50976 \u51088  \u51060 \u47492 ">\
+                <input type="text" name="ownerName" value=\{formData.ownerName || ''\} onChange=\{handleChange\} className="form-input w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500" placeholder="\uc0\u54861 \u44600 \u46041 " />\
+              </FormGroup>\
+              <FormGroup label="\uc0\u51204 \u54868 \u48264 \u54840 ">\
+                <input type="tel" name="ownerPhone" value=\{formData.ownerPhone || ''\} onChange=\{handleChange\} className="form-input w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500" placeholder="010-0000-0000" />\
+              </FormGroup>\
+            </div>\
+\
+            <div className="md:col-span-2 space-y-4 bg-slate-50 p-5 rounded-xl border border-slate-200">\
+              <FormGroup label="\uc0\u49548 \u51116 \u51648  (\u51452 \u49548 )">\
+                <input required type="text" name="address" value=\{formData.address || ''\} onChange=\{handleChange\} className="form-input w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 bg-white" placeholder="\uc0\u51452 \u49548 \u47484  \u51649 \u51217  \u51077 \u47141 \u54616 \u49464 \u50836 " />\
+              </FormGroup>\
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">\
+                <FormGroup label="\uc0\u45824 \u51648 \u47732 \u51201  (\u13217 )">\
+                  <div className="relative">\
+                    <input type="number" name="landArea" value=\{formData.landArea || ''\} onChange=\{handleChange\} className="form-input w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 bg-white" placeholder="\uc0\u50696 : 330" />\
+                    \{formData.landArea && (\
+                      <span className="absolute -bottom-5 left-1 text-[11px] text-blue-600 font-medium">\uc0\u50557  \{Math.round(Number(formData.landArea) * 0.3025)\}\u54217 </span>\
+                    )\}\
+                  </div>\
+                </FormGroup>\
+                <FormGroup label="\uc0\u50672 \u47732 \u51201  (\u13217 )">\
+                  <div className="relative">\
+                    <input type="number" name="totalFloorArea" value=\{formData.totalFloorArea || ''\} onChange=\{handleChange\} className="form-input w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 bg-white" placeholder="\uc0\u50696 : 1500" />\
+                    \{formData.totalFloorArea && (\
+                      <span className="absolute -bottom-5 left-1 text-[11px] text-blue-600 font-medium">\uc0\u50557  \{Math.round(Number(formData.totalFloorArea) * 0.3025)\}\u54217 </span>\
+                    )\}\
+                  </div>\
+                </FormGroup>\
+              </div>\
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">\
+                <FormGroup label="\uc0\u51648 \u54616  \u52789 \u49688 ">\
+                  <input type="number" name="floorUnderground" value=\{formData.floorUnderground || ''\} onChange=\{handleChange\} className="form-input w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 bg-white" placeholder="\uc0\u50696 : 1" />\
+                </FormGroup>\
+                <FormGroup label="\uc0\u51648 \u49345  \u52789 \u49688 ">\
+                  <input type="number" name="floorGround" value=\{formData.floorGround || ''\} onChange=\{handleChange\} className="form-input w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 bg-white" placeholder="\uc0\u50696 : 5" />\
+                </FormGroup>\
+                <FormGroup label="E/V \uc0\u45824 \u49688 ">\
+                  <input type="number" name="elevators" value=\{formData.elevators || ''\} onChange=\{handleChange\} className="form-input w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 bg-white" placeholder="\uc0\u50696 : 1" />\
+                </FormGroup>\
+              </div>\
+            </div>\
+\
+            <FormGroup label="\uc0\u47932 \u44148  \u51333 \u47448 ">\
+              <select name="type" value=\{formData.type || ''\} onChange=\{handleChange\} className="form-select w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 bg-white">\
+                <option>\uc0\u48716 \u46377 </option><option>\u49345 \u44032 </option><option>\u50724 \u54588 \u49828 \u53588 </option><option>\u50500 \u54028 \u53944 </option><option>\u48716 \u46972 </option><option>\u50896 \u47352 </option><option>\u53804 \u47352 </option><option>\u50416 \u47532 \u47352 +</option>\
+              </select>\
+            </FormGroup>\
+            <FormGroup label="\uc0\u44144 \u47000  \u48169 \u49885 ">\
+              <div className="flex gap-4 mt-2">\
+                \{['\uc0\u47588 \u47588 ', '\u51204 \u49464 ', '\u50900 \u49464 '].map(type => (\
+                  <label key=\{type\} className="flex items-center gap-2 cursor-pointer">\
+                    <input type="radio" name="transactionType" value=\{type\} checked=\{formData.transactionType === type\} onChange=\{handleChange\} className="w-4 h-4 text-blue-600" />\
+                    <span className="text-sm font-medium text-slate-700">\{type\}</span>\
+                  </label>\
+                ))\}\
+              </div>\
+            </FormGroup>\
+          </div>\
+        </div>\
+\
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">\
+          <h3 className="text-lg font-bold text-slate-800 mb-5 pb-3 border-b border-slate-100 flex items-center gap-2">\
+            <Banknote className="w-5 h-5 text-blue-500" /> \uc0\u47588 \u47588 \u44032  \u51221 \u48372  (\u45800 \u50948 : \u47564 \u50896 )\
+          </h3>\
+          <div className="max-w-md">\
+            <FormGroup label="\uc0\u47588 \u47588 \u44032 ">\
+              <div className="flex items-center gap-3">\
+                <input type="number" name="sale" value=\{formData.sale || ''\} onChange=\{handleChange\} className="flex-1 p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-right" placeholder="\uc0\u50696 : 50000" />\
+                <div className="w-36 text-right text-sm font-bold text-blue-600 shrink-0 bg-blue-50 py-2.5 px-3 rounded-lg border border-blue-100 truncate">\
+                  \{formatKoreanCurrency(formData.sale) || '0\uc0\u50896 '\}\
+                </div>\
+              </div>\
+            </FormGroup>\
+          </div>\
+        </div>\
+\
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-8">\
+          <div className="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">\
+            <h3 className="text-xl font-bold text-slate-800">\uc0\u52789 \u48324  \u54788 \u54889  (\u48372 \u51613 \u44552 /\u50900 \u49464 /\u44288 \u47532 \u48708 )</h3>\
+            <button type="button" onClick=\{() => setFormData(\{...formData, floorDetails: [...formData.floorDetails, \{ id: Date.now(), floor: `$\{formData.floorDetails.length + 1\}\uc0\u52789 `, deposit: '', rent: '', maintenance: '', note: '' \}]\})\} className="px-4 py-2 bg-blue-50 text-blue-600 rounded-lg font-bold text-sm hover:bg-blue-100 transition-colors">\
+              + \uc0\u52789  \u52628 \u44032 \
+            </button>\
+          </div>\
+          \
+          <div className="space-y-6">\
+            \{formData.floorDetails.map((f, i) => (\
+              <div key=\{f.id\} className="flex flex-wrap md:flex-nowrap items-start gap-4 p-5 bg-slate-50 rounded-xl border border-slate-200">\
+                <div className="w-24 shrink-0">\
+                  <label className="block text-xs font-bold text-slate-500 mb-1 ml-1">\uc0\u52789 \u49688 </label>\
+                  <input className="w-full p-3 border border-slate-300 rounded-lg text-center font-bold text-lg outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500" value=\{f.floor\} placeholder="1\uc0\u52789 " onChange=\{(e) => \{ const n = [...formData.floorDetails]; n[i].floor = e.target.value; setFormData(\{...formData, floorDetails: n\}); \}\} />\
+                </div>\
+                \
+                <FloorMoneyInput label="\uc0\u48372 \u51613 \u44552 " value=\{f.deposit\} onChange=\{(e) => \{ const n = [...formData.floorDetails]; n[i].deposit = e.target.value; setFormData(\{...formData, floorDetails: n\}); \}\} />\
+                <FloorMoneyInput label="\uc0\u50900 \u49464 " value=\{f.rent\} onChange=\{(e) => \{ const n = [...formData.floorDetails]; n[i].rent = e.target.value; setFormData(\{...formData, floorDetails: n\}); \}\} />\
+                <FloorMoneyInput label="\uc0\u44288 \u47532 \u48708 " value=\{f.maintenance\} onChange=\{(e) => \{ const n = [...formData.floorDetails]; n[i].maintenance = e.target.value; setFormData(\{...formData, floorDetails: n\}); \}\} />\
+                \
+                <div className="pt-6">\
+                   <button type="button" onClick=\{() => setFormData(\{...formData, floorDetails: formData.floorDetails.filter(item => item.id !== f.id)\})\} className="p-3 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="\uc0\u49325 \u51228 ">\
+                     <Trash2 className="w-6 h-6" />\
+                   </button>\
+                </div>\
+              </div>\
+            ))\}\
+          </div>\
+          \
+          <div className="mt-4 p-4 bg-blue-50 border border-blue-100 rounded-xl flex flex-wrap justify-between items-center gap-4">\
+            <h4 className="text-sm font-bold text-blue-800">\uc0\u51204 \u52404  \u54633 \u44228  (\u52509 \u50529 )</h4>\
+            <div className="flex flex-wrap gap-6 text-right">\
+              <div>\
+                <span className="text-xs text-blue-500 font-bold mr-2">\uc0\u52509  \u48372 \u51613 \u44552 </span>\
+                <span className="text-lg font-extrabold text-slate-900">\{formatKoreanCurrency(totals.deposit)\}</span>\
+              </div>\
+              <div>\
+                <span className="text-xs text-blue-500 font-bold mr-2">\uc0\u52509  \u50900 \u49464 </span>\
+                <span className="text-lg font-extrabold text-slate-900">\{formatKoreanCurrency(totals.rent)\}</span>\
+              </div>\
+              <div>\
+                <span className="text-xs text-blue-500 font-bold mr-2">\uc0\u52509  \u44288 \u47532 \u48708 </span>\
+                <span className="text-lg font-extrabold text-slate-900">\{formatKoreanCurrency(totals.maintenance)\}</span>\
+              </div>\
+            </div>\
+          </div>\
+        </div>\
+\
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">\
+          <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">\
+            <h3 className="text-lg font-bold text-slate-800 mb-5 pb-3 border-b border-slate-100 flex items-center justify-between">\
+              <span className="flex items-center gap-2"><ImageIcon className="w-5 h-5 text-blue-500" /> \uc0\u49324 \u51652  \u52392 \u48512 </span>\
+              <label className="text-sm px-3 py-1.5 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 font-bold transition-colors cursor-pointer flex items-center gap-1.5">\
+                <Upload className="w-4 h-4" /> PC\uc0\u50640 \u49436  \u52286 \u44592 \
+                <input type="file" multiple accept="image/*" onChange=\{handleImageUpload\} className="hidden" />\
+              </label>\
+            </h3>\
+            \{formData.images && formData.images.length > 0 ? (\
+              <div className="grid grid-cols-3 gap-3">\
+                \{formData.images.map((imgUrl, idx) => (\
+                  <div key=\{idx\} className="relative aspect-square bg-slate-100 rounded-lg border border-slate-200 group overflow-hidden">\
+                    <img src=\{imgUrl\} alt="\uc0\u52392 \u48512 " className="w-full h-full object-cover" />\
+                    <button type="button" onClick=\{() => removeImage(idx)\} className="absolute top-1 right-1 p-1 bg-white/80 rounded-full text-red-500 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-50">\
+                      <XCircle className="w-5 h-5" />\
+                    </button>\
+                  </div>\
+                ))\}\
+              </div>\
+            ) : (\
+              <div className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-slate-300 rounded-xl text-slate-400 bg-slate-50">\
+                <ImageIcon className="w-10 h-10 mb-2 opacity-50" />\
+                <p className="text-sm">\uc0\u49324 \u51652 \u51012  \u52392 \u48512 \u54644 \u51452 \u49464 \u50836 </p>\
+              </div>\
+            )\}\
+          </div>\
+\
+          <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">\
+            <h3 className="text-lg font-bold text-slate-800 mb-5 pb-3 border-b border-slate-100 flex items-center justify-between">\
+              <span className="flex items-center gap-2"><FileText className="w-5 h-5 text-blue-500" /> \uc0\u47932 \u44148  \u49345 \u49464  \u49444 \u47749 </span>\
+              <button type="button" className="text-xs bg-indigo-50 text-indigo-600 border border-indigo-200 px-3 py-1.5 rounded-full font-bold flex items-center gap-1 hover:bg-indigo-100">\
+                \uc0\u10024  AI \u51088 \u46041  \u47928 \u44396  \u49373 \u49457 \
+              </button>\
+            </h3>\
+            <textarea name="description" value=\{formData.description || ''\} onChange=\{handleChange\} rows=\{6\} className="w-full p-4 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm leading-relaxed resize-none" placeholder="\uc0\u53945 \u51669 , \u44368 \u53685 , \u51452 \u48320  \u54200 \u51032 \u49884 \u49444  \u46321  \u49345 \u49464 \u54620  \u49444 \u47749 \u51012  \u51077 \u47141 \u54616 \u49464 \u50836 ." />\
+          </div>\
+        </div>\
+\
+        <div className="flex gap-3 pt-4">\
+          <button type="button" onClick=\{onBack\} className="flex-1 py-4 bg-slate-100 text-slate-700 font-bold rounded-xl hover:bg-slate-200 transition-colors text-lg">\uc0\u52712 \u49548 </button>\
+          <button type="submit" className="flex-[2] py-4 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors shadow-md text-lg">\
+            <Save className="w-5 h-5 inline-block mr-2" />\
+            \{initialData ? '\uc0\u49688 \u51221  \u45236 \u50857  \u51200 \u51109 ' : '\u47932 \u44148  \u46321 \u47197 \u54616 \u44592 '\}\
+          </button>\
+        </div>\
+      </form>\
+    </div>\
+  );\
+\}\
+\
+function EmployeeListView(\{ employees \}) \{\
+  return (\
+    <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">\
+      <div className="p-5 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">\
+        <h3 className="font-semibold text-slate-800 flex items-center gap-2">\
+          <UserCircle className="w-5 h-5 text-blue-600" /> \uc0\u46321 \u47197 \u46108  \u49324 \u50896  \u47785 \u47197 \
+        </h3>\
+      </div>\
+      <table className="w-full text-left border-collapse whitespace-nowrap">\
+        <thead>\
+          <tr className="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">\
+            <th className="p-4 font-medium">\uc0\u49324 \u48264 </th>\
+            <th className="p-4 font-medium">\uc0\u51060 \u47492 </th>\
+            <th className="p-4 font-medium">\uc0\u49548 \u49549 </th>\
+            <th className="p-4 font-medium">\uc0\u51204 \u54868 \u48264 \u54840 </th>\
+            <th className="p-4 font-medium text-center">\uc0\u46321 \u47197 \u51068 </th>\
+          </tr>\
+        </thead>\
+        <tbody className="divide-y divide-slate-100 text-sm">\
+          \{employees.map(emp => (\
+            <tr key=\{emp.id\} className="hover:bg-blue-50/50 transition-colors">\
+              <td className="p-4 text-slate-500">\{emp.id\}</td>\
+              <td className="p-4 font-bold text-slate-800">\{emp.name\}</td>\
+              <td className="p-4 text-slate-600"><span className="px-2 py-1 bg-slate-100 rounded text-xs border border-slate-200">\{emp.department\}</span></td>\
+              <td className="p-4 text-slate-600">\{emp.phone\}</td>\
+              <td className="p-4 text-center text-slate-500">\{emp.date\}</td>\
+            </tr>\
+          ))\}\
+        </tbody>\
+      </table>\
+    </div>\
+  );\
+\}\
+\
+function EmployeeFormView(\{ onBack, onSave \}) \{\
+  const [formData, setFormData] = useState(\{ name: '', phone: '', department: '' \});\
+  const handleChange = (e) => setFormData(\{ ...formData, [e.target.name]: e.target.value \});\
+  \
+  return (\
+    <div className="max-w-2xl mx-auto pb-10">\
+      <div className="flex justify-between items-center mb-6">\
+        <h2 className="text-2xl font-bold text-slate-800">\uc0\u49324 \u50896  \u46321 \u47197 \u54616 \u44592 </h2>\
+        <button onClick=\{onBack\} className="text-slate-500 hover:text-slate-800 text-sm font-medium">\uc0\u52712 \u49548  \u48143  \u46028 \u50500 \u44032 \u44592 </button>\
+      </div>\
+      <form onSubmit=\{(e) => \{ e.preventDefault(); onSave(formData); \}\} className="space-y-6 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">\
+        <FormGroup label="\uc0\u51060 \u47492 "><input required type="text" name="name" onChange=\{handleChange\} className="form-input w-full p-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" /></FormGroup>\
+        <FormGroup label="\uc0\u51204 \u54868 \u48264 \u54840 "><input required type="tel" name="phone" onChange=\{handleChange\} className="form-input w-full p-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" /></FormGroup>\
+        <FormGroup label="\uc0\u49548 \u49549 "><input required type="text" name="department" onChange=\{handleChange\} className="form-input w-full p-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" /></FormGroup>\
+        <button type="submit" className="w-full py-3 bg-blue-600 text-white rounded-xl font-bold">\uc0\u49324 \u50896  \u46321 \u47197 </button>\
+      </form>\
+    </div>\
+  );\
+\}\
+\
+function CustomerListView(\{ customers \}) \{\
+  return (\
+    <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">\
+      <div className="p-5 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">\
+        <h3 className="font-semibold text-slate-800 flex items-center gap-2">\
+          <Users className="w-5 h-5 text-blue-600" /> \uc0\u46321 \u47197 \u46108  \u47588 \u49688 \u51088  \u47785 \u47197 \
+        </h3>\
+      </div>\
+      <table className="w-full text-left border-collapse whitespace-nowrap">\
+        <thead>\
+          <tr className="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">\
+            <th className="p-4 font-medium">\uc0\u51060 \u47492 </th>\
+            <th className="p-4 font-medium">\uc0\u51204 \u54868 \u48264 \u54840 </th>\
+            <th className="p-4 font-medium text-right">\uc0\u53804 \u51088 \u44552 \u50529 (\u47564 \u50896 )</th>\
+            <th className="p-4 font-medium">\uc0\u55148 \u47581  \u51648 \u50669 </th>\
+            <th className="p-4 font-medium">\uc0\u44396 \u47588 \u49324 \u50976 </th>\
+          </tr>\
+        </thead>\
+        <tbody className="divide-y divide-slate-100 text-sm">\
+          \{customers.map(cust => (\
+            <tr key=\{cust.id\} className="hover:bg-blue-50/50 transition-colors">\
+              <td className="p-4 font-bold text-slate-800">\{cust.name\}</td>\
+              <td className="p-4 text-slate-600">\{cust.phone\}</td>\
+              <td className="p-4 text-right font-bold text-red-600">\{Number(cust.budget).toLocaleString()\}</td>\
+              <td className="p-4 text-slate-600">\{cust.region\}</td>\
+              <td className="p-4 text-slate-600 truncate max-w-[200px]">\{cust.reason\}</td>\
+            </tr>\
+          ))\}\
+        </tbody>\
+      </table>\
+    </div>\
+  );\
+\}\
+\
+function CustomerFormView(\{ onBack, onSave \}) \{\
+  const [formData, setFormData] = useState(\{ name: '', phone: '', budget: '', region: '', reason: '' \});\
+  const handleChange = (e) => setFormData(\{ ...formData, [e.target.name]: e.target.value \});\
+  \
+  return (\
+    <div className="max-w-2xl mx-auto pb-10">\
+      <div className="flex justify-between items-center mb-6">\
+        <h2 className="text-2xl font-bold text-slate-800">\uc0\u49888 \u44508  \u49552 \u45784  \u46321 \u47197 </h2>\
+        <button onClick=\{onBack\} className="text-slate-500 hover:text-slate-800 text-sm font-medium">\uc0\u52712 \u49548  \u48143  \u46028 \u50500 \u44032 \u44592 </button>\
+      </div>\
+      <form onSubmit=\{(e) => \{ e.preventDefault(); onSave(formData); \}\} className="space-y-6 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">\
+        <FormGroup label="\uc0\u51060 \u47492 "><input required type="text" name="name" onChange=\{handleChange\} className="form-input w-full p-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" /></FormGroup>\
+        <FormGroup label="\uc0\u51204 \u54868 \u48264 \u54840 "><input required type="tel" name="phone" onChange=\{handleChange\} className="form-input w-full p-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" /></FormGroup>\
+        <FormGroup label="\uc0\u44552 \u50529  (\u47564 \u50896 )"><input required type="number" name="budget" onChange=\{handleChange\} className="form-input w-full p-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" /></FormGroup>\
+        <FormGroup label="\uc0\u51648 \u50669 "><input required type="text" name="region" onChange=\{handleChange\} className="form-input w-full p-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" /></FormGroup>\
+        <FormGroup label="\uc0\u44396 \u47588 \u49324 \u50976 "><input required type="text" name="reason" onChange=\{handleChange\} className="form-input w-full p-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" /></FormGroup>\
+        <button type="submit" className="w-full py-3 bg-blue-600 text-white rounded-xl font-bold">\uc0\u49552 \u45784  \u46321 \u47197 </button>\
+      </form>\
+    </div>\
+  );\
+\}\
+\
+function CalendarView() \{\
+  const [date, setDate] = useState(new Date());\
+  const [memos, setMemos] = useState(\{\});\
+  const [editingDate, setEditingDate] = useState(null);\
+  const [newMemo, setNewMemo] = useState('');\
+\
+  const year = date.getFullYear();\
+  const month = date.getMonth();\
+\
+  const handleAddMemo = (e, dayStr) => \{\
+    e.stopPropagation();\
+    setEditingDate(dayStr);\
+    setNewMemo('');\
+  \};\
+\
+  const saveMemo = (e, dayStr) => \{\
+    e.stopPropagation();\
+    if (newMemo.trim()) setMemos(prev => (\{ ...prev, [dayStr]: [...(prev[dayStr] || []), newMemo.trim()] \}));\
+    setEditingDate(null);\
+  \};\
+\
+  const renderDays = () => \{\
+    const daysInMonth = new Date(year, month + 1, 0).getDate();\
+    const firstDay = new Date(year, month, 1).getDay();\
+    const days = [];\
+    \
+    for (let i = 0; i < firstDay; i++) days.push(<div key=\{`empty-$\{i\}`\} className="bg-slate-50 border rounded-lg min-h-[100px]" />);\
+    for (let d = 1; d <= daysInMonth; d++) \{\
+      const dayStr = `$\{year\}-$\{month + 1\}-$\{d\}`;\
+      days.push(\
+        <div key=\{d\} onClick=\{(e) => \{ if (!editingDate) handleAddMemo(e, dayStr); \}\} className="min-h-[100px] p-2 bg-white border border-slate-100 rounded-lg cursor-pointer hover:border-blue-300">\
+          <div className="font-bold text-sm mb-1">\{d\}</div>\
+          \{(memos[dayStr] || []).map((m, idx) => <div key=\{idx\} className="text-xs bg-blue-100 text-blue-700 px-1 rounded mb-1">\{m\}</div>)\}\
+          \{editingDate === dayStr && (\
+            <div onClick=\{e => e.stopPropagation()\}>\
+              <input autoFocus value=\{newMemo\} onChange=\{e => setNewMemo(e.target.value)\} onKeyDown=\{e => e.key === 'Enter' && saveMemo(e, dayStr)\} className="w-full text-xs p-1 border rounded" />\
+              <button onClick=\{(e) => saveMemo(e, dayStr)\} className="mt-1 text-xs bg-blue-600 text-white w-full py-1 rounded">\uc0\u51200 \u51109 </button>\
+            </div>\
+          )\}\
+        </div>\
+      );\
+    \}\
+    return days;\
+  \};\
+\
+  return (\
+    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 h-full flex flex-col">\
+      <div className="flex justify-between items-center mb-6">\
+        <h2 className="text-xl font-bold flex items-center gap-2"><CalendarIcon /> \uc0\u44060 \u51064  \u52888 \u47536 \u45908 </h2>\
+        <div className="flex gap-4">\
+          <button onClick=\{() => setDate(new Date(year, month - 1, 1))\}><ChevronLeft /></button>\
+          <span className="font-bold">\{year\}\uc0\u45380  \{month + 1\}\u50900 </span>\
+          <button onClick=\{() => setDate(new Date(year, month + 1, 1))\}><ChevronRight /></button>\
+        </div>\
+      </div>\
+      <div className="grid grid-cols-7 gap-2 mb-2 text-center font-bold text-sm">\
+        \{['\uc0\u51068 ', '\u50900 ', '\u54868 ', '\u49688 ', '\u47785 ', '\u44552 ', '\u53664 '].map(d => <div key=\{d\}>\{d\}</div>)\}\
+      </div>\
+      <div className="grid grid-cols-7 gap-2 flex-1 overflow-y-auto">\{renderDays()\}</div>\
+    </div>\
+  );\
+\}}
